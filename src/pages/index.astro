@@ -4,6 +4,7 @@ import '../styles/global.css';
 import HeroSimPreview from '../components/HeroSimPreview.astro';
 import { SITE } from '../site.config.mjs';
 import { LESSON_CATALOG } from '../simulator/coach/guidedTypes';
+import { getEntry } from 'astro:content';
 
 const steps = [
   { n: '01', t: '是什么', d: '泊舟用一两句话说清它管什么，先看原来的样子。' },
@@ -112,14 +113,19 @@ const chapters: { n: string; t: string; items: ChapterItem[] }[] = [
 
 const featureCount = chapters.reduce((count, chapter) => count + chapter.items.filter((item) => item.href).length, 0);
 
+// 实战 3 还是草稿时首页卡片不放链接（点进去会 404），去掉 draft 后自动变成可点
+const fitnessDoc = await getEntry('docs', 'practice/fitness-miniprogram');
+const fitnessLive = Boolean(fitnessDoc && !fitnessDoc.data.draft);
+
 const cases = [
-  // href 有值的卡片可点进图文；还在实测的不放链接，只显示「实测中」
+  // img：成品缩略图（public/cases/ 下）；href 有值的卡片可点进图文；hidden 的卡片先不在首页显示
   {
     n: '实战 1',
     tag: '图文',
     t: '数据分析与看板',
     d: '先让它发现问题再计算，口径先确认，公式留在表里，最后出一个能点的 HTML 看板。',
-    ph: '真机看板可在文中直接点',
+    img: '/cases/practice-1-dashboard.webp',
+    alt: '青松咖啡 2026 销售看板首屏',
     href: '/practice/data-analysis/',
   },
   {
@@ -127,24 +133,27 @@ const cases = [
     tag: '图文',
     t: '汇报 PPT',
     d: '拿实战 1 的结论，先定大纲、定风格，生成可编辑的 .pptx，再只改指定页。',
-    ph: '文末可下载 11 页成品',
+    img: '/cases/practice-2-ppt.webp',
+    alt: '年度复盘 PPT 第 2 页：全年有效净成交额 51407 元',
     href: '/practice/ppt/',
   },
   {
     n: '实战 3',
-    tag: '图文',
+    tag: fitnessLive ? '图文' : '即将上线',
     t: '健身打卡小程序',
-    d: '需求、HTML 原型、调 Skills 实现、真机测试、发体验版，走一遍 AI 编程完整流程。',
-    ph: '实测中',
+    d: '需求、HTML 样品、云开发存数据、真机测试、发体验版，走一遍 AI 编程完整流程。',
+    img: '/cases/practice-3-miniprogram.webp',
+    alt: '健身打卡小程序的今日打卡页，进度 1 / 2',
+    href: fitnessLive ? '/practice/fitness-miniprogram/' : undefined,
   },
   {
     n: '实战 4',
     tag: '图文',
     t: '简历变个人网页',
     d: '把一份简历做成能发给别人的网页：说清给谁看、核对没编经历、手机上看、发布拿链接。',
-    ph: '实测中',
+    hidden: true, // 还在实测，先不在首页露出
   },
-];
+].filter((k) => !k.hidden);
 ---
 
 <!doctype html>
@@ -463,14 +472,14 @@ const cases = [
         <div data-reveal class="flex flex-col gap-2.5 max-w-[640px]">
           <div class="font-mono text-[12px] text-accent-600 tracking-[0.06em]">实战篇</div>
           <h2 class="m-0 text-[22px] sm:text-[36px] leading-[1.25] tracking-[-0.02em] font-bold">
-            学完功能，做 4 件真东西
+            学完功能，做 {cases.length} 件真东西
           </h2>
           <p class="m-0 text-[15px] leading-[1.75] text-gray-600">
             案例都会在真机上跑通，做出来的 HTML 看板和原型直接嵌在文章里，能点能用。
           </p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {cases.map((k, idx) => (
             <a
               href={k.href}
@@ -481,9 +490,11 @@ const cases = [
                 k.href && 'no-underline hover:border-gray-400 transition-colors',
               ]}
             >
-              <div class="w-16 h-16 sm:w-full sm:h-[132px] shrink-0 rounded-[10px] bg-gray-100 border border-[#eeeeeb] flex items-center justify-center text-[11px] sm:text-[12px] text-gray-500 text-center px-2">
-                <span class="hidden sm:inline">{k.ph}</span>
-                <span class="sm:hidden font-mono">{k.n}</span>
+              <!-- 成品缩略图：手机上是左侧小方块，电脑上铺满卡片顶部 -->
+              <div class="w-16 h-16 sm:w-full sm:h-[168px] shrink-0 rounded-[10px] bg-gray-100 border border-[#eeeeeb] overflow-hidden">
+                {k.img && (
+                  <img src={k.img} alt={k.alt} width="680" height="352" loading="lazy" decoding="async" class="w-full h-full object-cover object-top" />
+                )}
               </div>
               <div class="flex flex-col gap-1.5 sm:gap-2.5 min-w-0">
                 <div class="hidden sm:flex items-center justify-between">
