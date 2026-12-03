@@ -4,12 +4,6 @@ import { SITE } from '../../site.config.mjs';
 ---
 
 <div class="wbl-header-wrap">
-  <!-- 顶部常驻声明条 -->
-  <div class="wbl-disclaimer">
-    <span class="hidden sm:inline">{SITE.disclaimer}</span>
-    <span class="sm:hidden">{SITE.disclaimerShort}</span>
-  </div>
-
   <!-- 主导航栏 -->
   <div class="wbl-nav-bar">
     <div class="wbl-nav-left">
@@ -92,16 +86,6 @@ import { SITE } from '../../site.config.mjs';
     opacity: 0;
     transition: opacity 180ms ease;
     will-change: transform;
-  }
-
-  .wbl-disclaimer {
-    background: #111318;
-    color: #c9cbd1;
-    font-size: 12.5px;
-    line-height: 1.4;
-    padding: 8px 16px;
-    text-align: center;
-    letter-spacing: 0.02em;
   }
 
   .wbl-nav-bar {

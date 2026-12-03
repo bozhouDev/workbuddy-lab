@@ -88,7 +88,7 @@
   --sim-dim: rgb(17 19 24 / 0.48);
   --sl-content-width: 45rem; /* 正文最大宽度约 720px */
   --sl-sidebar-width: 16.5rem; /* 264px */
-  --sl-nav-height: 6rem; /* 36px 声明条 + 60px 导航 */
+  --sl-nav-height: 3.75rem; /* 60px 导航（顶部声明条已去掉） */
   --sl-color-bg: #ffffff;
   --sl-color-bg-nav: #ffffff;
   --sl-color-bg-sidebar: #ffffff;
