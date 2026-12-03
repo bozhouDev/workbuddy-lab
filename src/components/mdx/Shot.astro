@@ -2,25 +2,64 @@
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
+type Crop = [left: number, top: number, width: number, height: number];
+
 interface Props {
   src: ImageMetadata;
   alt: string;
   caption?: string;
   original?: boolean;
+  zoom?: boolean;
+  mobileFocus?: Crop;
+  mobileDetail?: { area: Crop; alt: string };
 }
 
-const { src, alt, caption, original = false } = Astro.props;
+const { src, alt, caption, original = false, zoom = false, mobileFocus, mobileDetail } = Astro.props;
+
+function getFocusStyles([left, top, width, height]: Crop) {
+  return {
+    '--shot-focus-ratio': width + ' / ' + height,
+    '--shot-focus-width': (src.width / width * 100) + '%',
+    '--shot-focus-x': (-left / src.width * 100) + '%',
+    '--shot-focus-y': (-top / src.height * 100) + '%',
+  };
+}
+
+const focusStyles = mobileFocus ? getFocusStyles(mobileFocus) : undefined;
 ---
 
 <figure class="wbl-shot not-content">
-  <div class:list={['wbl-shot-frame', { 'wbl-shot-frame--original': original }]}>
+  <div
+    class:list={['wbl-shot-frame', { 'wbl-shot-frame--original': original, 'wbl-shot-frame--focus': mobileFocus }]}
+    style={focusStyles}
+  >
     {original ? (
       <img src={src.src} width={src.width} height={src.height} alt={alt} class="wbl-shot-img" loading="lazy" decoding="async" />
     ) : (
       <Image src={src} alt={alt} format="webp" quality={86} width={1440} class="wbl-shot-img" />
     )}
   </div>
-  {caption && <figcaption class="wbl-shot-caption">{caption}</figcaption>}
+  {mobileDetail && (
+    <div class="wbl-shot-frame wbl-shot-frame--focus wbl-shot-detail" style={getFocusStyles(mobileDetail.area)}>
+      <img
+        src={src.src}
+        width={src.width}
+        height={src.height}
+        alt={mobileDetail.alt}
+        class="wbl-shot-detail-img"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+  )}
+  {zoom ? (
+    <figcaption class="wbl-shot-caption wbl-shot-caption--zoom">
+      <span>{caption}</span>
+      <a href={src.src} aria-label={'查看大图：' + alt}>
+        查看大图
+      </a>
+    </figcaption>
+  ) : caption && <figcaption class="wbl-shot-caption">{caption}</figcaption>}
 </figure>
 
 <style>
@@ -40,7 +79,7 @@ const { src, alt, caption, original = false } = Astro.props;
     overflow: visible;
   }
 
-  .wbl-shot-img {
+  .wbl-shot-img, .wbl-shot-detail-img {
     display: block;
     width: 100%;
     height: auto;
@@ -52,5 +91,51 @@ const { src, alt, caption, original = false } = Astro.props;
     line-height: 1.6;
     color: #6b7079;
     text-align: center;
+  }
+
+  .wbl-shot-caption--zoom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 12px;
+    margin-top: 4px;
+    text-align: start;
+  }
+
+  .wbl-shot-caption--zoom a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+    min-block-size: 44px;
+    padding-inline: 4px;
+    color: var(--sl-color-text-accent);
+    font-weight: 600;
+  }
+
+  .wbl-shot-detail {
+    display: none;
+  }
+
+  @media (max-width: 40rem) {
+    .wbl-shot-detail {
+      display: block;
+      margin-block-start: 8px;
+    }
+
+    .wbl-shot-frame--focus {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: var(--shot-focus-ratio);
+    }
+
+    .wbl-shot-frame--focus :is(.wbl-shot-img, .wbl-shot-detail-img) {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--shot-focus-width);
+      max-width: none;
+      transform: translate(var(--shot-focus-x), var(--shot-focus-y));
+    }
   }
 </style>
