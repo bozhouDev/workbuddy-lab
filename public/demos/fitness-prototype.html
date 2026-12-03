@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F1F8F7">
+  <title>健身打卡</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #F1F8F7;
+      --surface: #FFFFFF;
+      --ink: #142E2C;
+      --muted: #526E6B;
+      --teal: #00786B;
+      --teal-hover: #00685E;
+      --teal-bright: #10BCA6;
+      --teal-soft: #E0F5F0;
+      --line: #DCEBE8;
+      --control-line: #A4C2BD;
+      --outline-soft: #BCD8D4;
+      --radius-card: 18px;
+      --shadow-card: 0 5px 16px #19564F08;
+      --error: #B91C1C;
+      --gutter: clamp(16px, 5vw, 28px);
+      --bottom-inset: env(safe-area-inset-bottom, 0px);
+      font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--background);
+      color: var(--ink);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    h1, h2, p, ul { margin: 0; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--teal);
+      outline-offset: 3px;
+    }
+    button:active { transform: translateY(1px); }
+    .app {
+      width: min(100%, 500px);
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin-inline: auto;
+      padding: calc(22px + env(safe-area-inset-top, 0px)) var(--gutter)
+        calc(96px + var(--bottom-inset));
+    }
+    .page-header { margin: 0 0 14px 2px; }
+    .page-header h1 {
+      color: var(--ink);
+      font-size: clamp(27px, 7.5vw, 32px);
+      font-weight: 800;
+      line-height: 1.2;
+      outline: none;
+    }
+    .today-date {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .card {
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+    }
+    .progress-card {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(12px, 4vw, 20px);
+      margin-bottom: 12px;
+      padding: 14px;
+      background: linear-gradient(115deg, #F4FCFA, var(--surface) 55%);
+    }
+    .progress-ring {
+      position: relative;
+      display: grid;
+      width: clamp(86px, 26vw, 108px);
+      aspect-ratio: 1;
+      place-items: center;
+      color: var(--teal);
+    }
+    .progress-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .progress-ring .ring-track { stroke: #D9EFEB; }
+    .progress-ring .ring-value { stroke: var(--teal-bright); }
+    .progress-percent { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .progress-status {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .progress-count {
+      color: var(--teal);
+      font-size: 19px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .add-card { margin-bottom: 16px; }
+    .section-title { font-size: 17px; font-weight: 750; line-height: 1.35; }
+    .list-title { margin: 0 0 8px 2px; }
+    .form-row { display: flex; gap: 8px; margin-top: 10px; }
+    .form-row input {
+      flex: 1;
+      min-width: 0;
+      min-height: 46px;
+      padding: 10px 12px;
+      border: 1px solid var(--control-line);
+      border-radius: 11px;
+      background: #F6FBFA;
+      color: var(--ink);
+      font-size: 16px;
+    }
+    .form-row input::placeholder { color: var(--muted); }
+    .form-row input[aria-invalid="true"] { border-color: var(--error); }
+    .form-error { color: var(--error); font-size: 14px; }
+    .form-error:not(:empty) { margin-top: 8px; }
+    .action {
+      min-width: 72px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      font-size: 16px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .action-primary {
+      background: var(--teal);
+      color: white;
+      box-shadow: 0 2px 5px #00786B24;
+    }
+    .action-primary:hover { background: var(--teal-hover); }
+    .add-card .action-primary { min-width: 78px; }
+    .action-secondary {
+      min-width: 60px;
+      padding-inline: 9px;
+      background: transparent;
+      border-color: var(--outline-soft);
+      color: #375F5A;
+      font-size: 14px;
+      font-weight: 650;
+    }
+    .action-secondary:hover { background: var(--teal-soft); }
+    .empty {
+      padding: 18px 12px;
+      text-align: center;
+      background: #F9FDFC;
+      border-color: var(--outline-soft);
+      border-style: dashed;
+      box-shadow: none;
+    }
+    .empty-title { font-size: 16px; font-weight: 700; }
+    .empty-hint { margin-top: 5px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .project-list { display: grid; gap: 9px; padding: 0; list-style: none; }
+    .project-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 62px;
+      padding: 8px 12px;
+    }
+    .project-name { min-width: 0; font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+    .project-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; }
+    .status {
+      min-width: 76px;
+      padding: 5px 6px;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .history-list { display: grid; gap: 10px; }
+    .history-date { color: var(--teal); font-size: 16px; }
+    .history-items { margin-top: 8px; padding: 0; list-style: none; }
+    .history-items li {
+      display: grid;
+      grid-template-columns: 7px minmax(0, 1fr);
+      align-items: baseline;
+      gap: 9px;
+      padding: 8px 0;
+      border-top: 1px solid var(--line);
+      overflow-wrap: anywhere;
+    }
+    .history-items li::before {
+      content: '';
+      height: 7px;
+      border-radius: 50%;
+      background: var(--teal-bright);
+    }
+    .history-items li:last-child { padding-bottom: 0; }
+    .nav {
+      position: fixed;
+      z-index: 2;
+      inset-inline: 0;
+      bottom: 0;
+      width: min(100%, 500px);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-inline: auto;
+      padding: 7px var(--gutter) calc(7px + var(--bottom-inset));
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: 0 -3px 15px #19564F0D;
+    }
+    .nav button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 54px;
+      padding: 5px 8px;
+      border: 1px solid transparent;
+      border-radius: 14px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+      line-height: 1.2;
+    }
+    .nav-icon { width: 22px; height: 22px; }
+    .nav button:hover { background: var(--background); }
+    .nav button[aria-current="page"] {
+      border-color: #C6E8E1;
+      background: var(--teal-soft);
+      color: var(--teal);
+      font-weight: 750;
+    }
+    .notice {
+      position: fixed;
+      z-index: 3;
+      inset-inline: var(--gutter);
+      bottom: calc(80px + var(--bottom-inset));
+      width: fit-content;
+      max-width: min(420px, calc(100% - 2 * var(--gutter)));
+      margin-inline: auto;
+      color: var(--teal);
+      font-size: 14px;
+      font-weight: 650;
+      pointer-events: none;
+      overflow-wrap: anywhere;
+    }
+    .notice:not(:empty) {
+      padding: 9px 14px;
+      border: 1px solid #C6E8E1;
+      border-radius: 12px;
+      background: #ECFAF7;
+      box-shadow: 0 4px 14px #19564F14;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section id="today-page" aria-labelledby="today-heading">
+      <header class="page-header">
+        <h1 id="today-heading" tabindex="-1">今日打卡</h1>
+        <time class="today-date" id="today-date"></time>
+      </header>
+
+      <section class="card progress-card" aria-labelledby="progress-heading">
+        <div class="progress-ring" aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="none" stroke-width="9">
+            <circle class="ring-track" cx="50" cy="50" r="43" />
+            <circle class="ring-value" id="progress-arc" cx="50" cy="50" r="43"
+              pathLength="100" stroke-dasharray="0 100" stroke-linecap="round"
+              transform="rotate(-90 50 50)" hidden />
+          </svg>
+          <span class="progress-percent" id="progress-percent">0%</span>
+        </div>
+        <div>
+          <h2 class="section-title" id="progress-heading">今日进度</h2>
+          <p class="progress-status" role="status">
+            <span id="progress-empty">先添加一个训练项目</span>
+            <span id="progress-summary" hidden>已完成 <strong class="progress-count" id="progress-count">0 / 0</strong> 项</span>
+          </p>
+        </div>
+      </section>
+
+      <section class="card add-card" aria-labelledby="add-heading">
+        <h2 class="section-title" id="add-heading"><label for="project-name">添加训练项目</label></h2>
+        <form id="project-form" novalidate>
+          <div class="form-row">
+            <input id="project-name" type="text" placeholder="例如：深蹲" autocomplete="off"
+              enterkeyhint="done" aria-describedby="form-error" required>
+            <button type="submit" class="action action-primary">添加</button>
+          </div>
+          <p id="form-error" class="form-error" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section aria-labelledby="projects-heading">
+        <h2 id="projects-heading" class="section-title list-title">训练项目</h2>
+        <div id="projects-empty" class="card empty">
+          <p class="empty-title">还没有训练项目</p>
+          <p class="empty-hint">在上方输入项目名称，添加你的第一个训练项目。</p>
+        </div>
+        <ul id="projects" class="project-list" hidden></ul>
+      </section>
+    </section>
+
+    <section id="history-page" aria-labelledby="history-heading" hidden>
+      <header class="page-header">
+        <h1 id="history-heading" tabindex="-1">历史记录</h1>
+      </header>
+      <div id="history-empty" class="card empty">
+        <p class="empty-title">还没有打卡记录</p>
+        <p class="empty-hint">完成一次打卡后，记录会出现在这里。</p>
+      </div>
+      <div id="history-list" class="history-list"></div>
+    </section>
+  </main>
+
+  <nav class="nav" aria-label="页面导航">
+    <button type="button" id="today-nav" aria-controls="today-page" aria-current="page">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 12h4l3-6 4 12 3-6h4" />
+      </svg>
+      <span>今日打卡</span>
+    </button>
+    <button type="button" id="history-nav" aria-controls="history-page">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4" y="5.5" width="16" height="15" rx="3" />
+        <path d="M8 3.5v4m8-4v4M4 10h16m-11 4h6m-6 3h4" />
+      </svg>
+      <span>历史记录</span>
+    </button>
+  </nav>
+  <div id="notice" class="notice" role="status"></div>
+
+  <script>
+    'use strict';
+
+    // 演示数据仅保存在当前页面中。每次打开或刷新都从空列表开始。
+    const projects = [];
+    const records = new Map();
+    const form = document.getElementById('project-form');
+    const nameInput = document.getElementById('project-name');
+    const formError = document.getElementById('form-error');
+    const projectList = document.getElementById('projects');
+    const historyList = document.getElementById('history-list');
+    const notice = document.getElementById('notice');
+    const todayDate = document.getElementById('today-date');
+    const progressArc = document.getElementById('progress-arc');
+    const progressPercent = document.getElementById('progress-percent');
+    const progressEmpty = document.getElementById('progress-empty');
+    const progressSummary = document.getElementById('progress-summary');
+    const progressCount = document.getElementById('progress-count');
+    const dateFormatter = new Intl.DateTimeFormat('zh-CN', {
+      year: 'numeric', month: 'long', day: 'numeric', weekday: 'long'
+    });
+    let noticeTimer;
+    let displayedDay;
+
+    function localDateKey(date = new Date()) {
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${date.getFullYear()}-${month}-${day}`;
+    }
+
+    function formatDate(dateKey) {
+      const [year, month, day] = dateKey.split('-').map(Number);
+      return dateFormatter.format(new Date(year, month - 1, day));
+    }
+
+    function showNotice(message) {
+      clearTimeout(noticeTimer);
+      notice.textContent = message;
+      noticeTimer = setTimeout(() => { notice.textContent = ''; }, 2300);
+    }
+
+    function setFormError(message) {
+      formError.textContent = message;
+      if (message) {
+        nameInput.setAttribute('aria-invalid', 'true');
+        nameInput.focus();
+      } else {
+        nameInput.removeAttribute('aria-invalid');
+      }
+    }
+
+    function renderProgress(checkedIn) {
+      const total = projects.length;
+      const completed = checkedIn?.size ?? 0;
+      const ratio = total > 0 ? completed / total : 0;
+      // 只有全部项目完成时才显示 100%，圆环仍按实际比例绘制。
+      const percent = completed < total ? Math.min(99, Math.round(ratio * 100)) : Math.round(ratio * 100);
+      progressArc.setAttribute('stroke-dasharray', `${ratio * 100} 100`);
+      progressArc.toggleAttribute('hidden', completed === 0);
+      progressPercent.textContent = `${percent}%`;
+      progressEmpty.hidden = total > 0;
+      progressSummary.hidden = total === 0;
+      const count = `${completed} / ${total}`;
+      if (progressCount.textContent !== count) progressCount.textContent = count;
+    }
+
+    function renderToday(projectToFocus) {
+      const dateKey = localDateKey();
+      const checkedIn = records.get(dateKey);
+      const isEmpty = projects.length === 0;
+      todayDate.dateTime = dateKey;
+      todayDate.textContent = formatDate(dateKey);
+      displayedDay = dateKey;
+      renderProgress(checkedIn);
+      document.getElementById('projects-empty').hidden = !isEmpty;
+      projectList.hidden = isEmpty;
+      projectList.replaceChildren();
+      let nextFocus;
+
+      projects.forEach((project) => {
+        const done = checkedIn?.has(project);
+        const row = document.createElement('li');
+        row.className = 'card project-row';
+        const name = document.createElement('span');
+        name.className = 'project-name';
+        name.textContent = project;
+        const actions = document.createElement('div');
+        actions.className = 'project-actions';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'action ' + (done ? 'action-secondary' : 'action-primary');
+        button.textContent = done ? '撤销' : '打卡';
+        button.setAttribute('aria-label', done ? `撤销 ${project} 的今日打卡` : `打卡 ${project}`);
+        button.addEventListener('click', (event) => {
+          const keyboardClick = event.detail === 0;
+          updateCheckIn(project, dateKey, !done, keyboardClick);
+        });
+        actions.append(button);
+        if (done) {
+          // 状态占用原打卡按钮的位置，快速连点不会误触撤销。
+          const status = document.createElement('span');
+          status.className = 'status';
+          status.textContent = '今日已打卡';
+          actions.append(status);
+        }
+        row.append(name, actions);
+        projectList.append(row);
+        if (project === projectToFocus) nextFocus = button;
+      });
+
+      nextFocus?.focus({ preventScroll: true });
+    }
+
+    function renderHistory() {
+      const dates = [...records.keys()].sort().reverse();
+      document.getElementById('history-empty').hidden = dates.length > 0;
+      historyList.replaceChildren();
+      dates.forEach((dateKey) => {
+        const card = document.createElement('section');
+        card.className = 'card';
+        const title = document.createElement('h2');
+        title.className = 'section-title history-date';
+        const date = document.createElement('time');
+        date.dateTime = dateKey;
+        date.textContent = formatDate(dateKey);
+        title.append(date);
+        const items = document.createElement('ul');
+        items.className = 'history-items';
+        records.get(dateKey).forEach((project) => {
+          const item = document.createElement('li');
+          item.textContent = project;
+          items.append(item);
+        });
+        card.append(title, items);
+        historyList.append(card);
+      });
+    }
+
+    function updateCheckIn(project, buttonDay, shouldCheckIn, keyboardClick) {
+      const dateKey = localDateKey();
+      const projectToFocus = keyboardClick ? project : undefined;
+      if (buttonDay !== dateKey) {
+        renderToday(projectToFocus);
+        showNotice('日期已更新，请再点一次。');
+        return;
+      }
+      const checkedIn = records.get(dateKey) ?? new Set();
+      if (checkedIn.has(project) === shouldCheckIn) return;
+      if (shouldCheckIn) {
+        checkedIn.add(project);
+        records.set(dateKey, checkedIn);
+      } else {
+        checkedIn.delete(project);
+        if (checkedIn.size === 0) records.delete(dateKey);
+      }
+      renderToday(projectToFocus);
+      renderHistory();
+      showNotice(shouldCheckIn ? '打卡成功' : '已撤销今日打卡');
+    }
+
+    function showPage(page) {
+      for (const name of ['today', 'history']) {
+        const active = name === page;
+        const button = document.getElementById(`${name}-nav`);
+        document.getElementById(`${name}-page`).hidden = !active;
+        if (active) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+      }
+      if (page === 'today') renderToday();
+      else renderHistory();
+      window.scrollTo(0, 0);
+      document.getElementById(`${page}-heading`).focus({ preventScroll: true });
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const project = nameInput.value.trim();
+      if (!project) {
+        setFormError('请输入训练项目名称');
+        return;
+      }
+      if (projects.includes(project)) {
+        setFormError('这个训练项目已存在');
+        return;
+      }
+      projects.push(project);
+      form.reset();
+      setFormError('');
+      renderToday();
+      showNotice(`已添加${project}`);
+    });
+
+    nameInput.addEventListener('input', () => setFormError(''));
+    document.getElementById('today-nav').addEventListener('click', () => showPage('today'));
+    document.getElementById('history-nav').addEventListener('click', () => showPage('history'));
+    window.addEventListener('focus', () => {
+      if (displayedDay !== localDateKey()) renderToday();
+    });
+    // 保持长时间打开的页面在午夜后显示新一天。
+    setInterval(() => {
+      if (displayedDay !== localDateKey()) renderToday();
+    }, 30000);
+    renderToday();
+  </script>
+</body>
+</html>

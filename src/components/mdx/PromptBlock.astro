@@ -1,0 +1,57 @@
+<div class="wbl-prompt">
+  <slot />
+</div>
+
+<style>
+  @media (max-width: 48rem), (hover: none) {
+    .wbl-prompt :global(.expressive-code .frame) {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .wbl-prompt :global(.expressive-code .copy) {
+      position: relative;
+      inset: auto;
+      order: -1;
+      justify-content: flex-end;
+      align-items: center;
+      margin-block-end: 4px;
+    }
+
+    .wbl-prompt :global(.expressive-code .copy button),
+    .wbl-prompt :global(.expressive-code .frame:hover .copy button:not(:hover)),
+    .wbl-prompt :global(.expressive-code .frame:focus-within .copy button),
+    .wbl-prompt :global(.expressive-code .feedback.show ~ button:not(:hover)) {
+      inline-size: auto;
+      block-size: auto;
+      min-block-size: 44px;
+      padding-inline: 14px;
+      border: 1px solid var(--sl-color-gray-5);
+      border-radius: 8px;
+      background: var(--sl-color-bg);
+      color: var(--sl-color-text-accent);
+      opacity: 1;
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .wbl-prompt :global(.expressive-code .copy button div),
+    .wbl-prompt :global(.expressive-code .copy button::before) {
+      display: none;
+    }
+
+    .wbl-prompt :global(.expressive-code .copy button::after) {
+      content: '复制提示词';
+      position: static;
+      background: none;
+      mask: none;
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    .wbl-prompt :global(.expressive-code pre.wrap .ec-line:first-child .code) {
+      padding-inline-end: var(--ec-codePadInl, 1rem);
+    }
+  }
+</style>

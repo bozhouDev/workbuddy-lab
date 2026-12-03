@@ -1,123 +1,627 @@
 ---
 title: 实战 3｜做一个健身打卡小程序
-description: 用健身打卡小程序走一遍 AI 编程的完整流程：需求、HTML 样品、一页一页实现、云开发存数据、测试，最后发体验版给朋友用。
+description: 从需求、HTML 样品和云开发，到真机验收和体验版。用 WorkBuddy 做一个健身打卡小程序，再根据试用反馈加上改名和删除。
 draft: true
 sidebar:
   order: 3
 ---
 
-{/*
-==================== 写作说明（给实测和写作的同学，发布前整段删掉） ====================
-
-这一页现在是大纲草稿，frontmatter 里有 draft: true，线上不会显示；本地 npm run dev 能看到。
-
-规矩：
-1. 以 WorkBuddy 5.11.3 真机为准。每一步都要自己跑一遍再写，界面叫法、按钮位置照真机写；和本大纲不一样时，以真机为准，并在 PR 里说明。
-2. 原创。不照搬任何外部教程、课程的提示词、案例、截图和原话；提示词用你实测时真正发出去、效果满意的那一版。
-3. 不放真实个人信息：截图里的 AppID、环境 ID、手机号、微信号、身份证信息、头像要打码。全文不出现让读者输入真实账号、密码、API Key 的地方。
-4. 本站是个人教学站，不是 WorkBuddy 官方，也不是微信官方；不要用官方的口吻写。
-5. 文风参考功能篇已有图文：对读者说「你」，短句，少形容词，先说做什么再说为什么。用到功能篇讲过的功能，直接链接过去，不重复讲。
-6. 文件放哪：
-   - 截图：src/assets/shots/practice/fitness-miniprogram/01-说明.png，用 Shot 组件插入。
-   - HTML 样品：public/demos/fitness-prototype.html，用 Embed 组件嵌进第 2 步，读者能直接点。
-   - 小程序源码不开源，不要提交进仓库。
-7. 会变的事实（认证费、备案时长、云开发免费额度、体验版有效期、菜单位置）写进 src/content/facts.yaml，在 frontmatter 的 facts 里引用。
-8. 写完：删掉本说明和文末「待实测核对」，删掉 draft: true，加上 verifiedAt（真机核对日期）。
-
-范围（已定，别加）：
-- 健身打卡只做纯个人记录。不做排行榜、积分、社区、分享排名，不给健康或饮食建议（个人主体类目限制）。
-- 不做 AI 对话功能，不做微信头像昵称登录。
-- 主线做到「体验版发给朋友用」为止；正式发布放最后作为选做。
-=====================================================================================
-*/}
-
-> 大纲草稿：每一节下面的条目是「要讲清的点」，实测后改写成正文。
+import Shot from '../../../components/mdx/Shot.astro';
+import Embed from '../../../components/mdx/Embed.astro';
+import PromptBlock from '../../../components/mdx/PromptBlock.astro';
+import shot0000 from '../../../assets/shots/practice/fitness-miniprogram/00-00-新建练习文件夹.png';
+import shot0002 from '../../../assets/shots/practice/fitness-miniprogram/00-02-当前任务已选中练习分组.png';
+import shot0003 from '../../../assets/shots/practice/fitness-miniprogram/00-03-计划模式已开启.png';
+import shot0003a from '../../../assets/shots/practice/fitness-miniprogram/00-03a-模式菜单与默认状态.png';
+import shot0100 from '../../../assets/shots/practice/fitness-miniprogram/01-00-Plan需求提示词.png';
+import shot0101 from '../../../assets/shots/practice/fitness-miniprogram/01-01-WorkBuddy-需求提问.png';
+import shot0105 from '../../../assets/shots/practice/fitness-miniprogram/01-05-第一版需求清单.png';
+import shot0106 from '../../../assets/shots/practice/fitness-miniprogram/01-06-第一版验收清单.png';
+import shot0206 from '../../../assets/shots/practice/fitness-miniprogram/02-06-WorkBuddy-生成HTML样品.png';
+import shot0213 from '../../../assets/shots/practice/fitness-miniprogram/02-13-样式改版后空状态.png';
+import shot0214 from '../../../assets/shots/practice/fitness-miniprogram/02-14-样式改版后打卡进度.png';
+import shot0301 from '../../../assets/shots/practice/fitness-miniprogram/03-01-微信开发者工具登录后首页.png';
+import shot0305 from '../../../assets/shots/practice/fitness-miniprogram/03-05-WorkBuddy-生成小程序与导入路径.png';
+import shot0308 from '../../../assets/shots/practice/fitness-miniprogram/03-08-资源管理器小程序工程文件.png';
+import shot0309 from '../../../assets/shots/practice/fitness-miniprogram/03-09-微信开发者工具导入项目表单.png';
+import shot0310 from '../../../assets/shots/practice/fitness-miniprogram/03-10-微信开发者工具首次编译成功.png';
+import shot0312 from '../../../assets/shots/practice/fitness-miniprogram/03-12-模拟器深蹲打卡成功.png';
+import shot0313 from '../../../assets/shots/practice/fitness-miniprogram/03-13-模拟器历史仅一条深蹲.png';
+import shot0402 from '../../../assets/shots/practice/fitness-miniprogram/04-02-云开发按钮灰色悬停提示.png';
+import shot0404 from '../../../assets/shots/practice/fitness-miniprogram/04-04-微信扫码选择小程序账号.png';
+import shot0405 from '../../../assets/shots/practice/fitness-miniprogram/04-05-进入小程序后台.png';
+import shot0406 from '../../../assets/shots/practice/fitness-miniprogram/04-06-开发设置查看小程序AppID.png';
+import shot0408 from '../../../assets/shots/practice/fitness-miniprogram/04-08-查看环境ID与所属应用.png';
+import shot0410 from '../../../assets/shots/practice/fitness-miniprogram/04-10-创建训练项目集合与权限.png';
+import shot0412 from '../../../assets/shots/practice/fitness-miniprogram/04-12-健身集合创建成功.png';
+import shot0424 from '../../../assets/shots/practice/fitness-miniprogram/04-24-小程序云函数文件树.png';
+import shot0426 from '../../../assets/shots/practice/fitness-miniprogram/04-26-打卡集合权限修改完成.png';
+import shot0427 from '../../../assets/shots/practice/fitness-miniprogram/04-27-配置环境ID已打码.png';
+import shot0428 from '../../../assets/shots/practice/fitness-miniprogram/04-28-云函数右键部署菜单.png';
+import shot0429 from '../../../assets/shots/practice/fitness-miniprogram/04-29-cloud1云函数部署成功.png';
+import shot0432 from '../../../assets/shots/practice/fitness-miniprogram/04-32-云数据库打卡记录.png';
+import shot0435 from '../../../assets/shots/practice/fitness-miniprogram/04-35-关闭重开后今日打卡仍在.png';
+import shot0436 from '../../../assets/shots/practice/fitness-miniprogram/04-36-关闭重开后历史记录仍在.png';
+import shot0501 from '../../../assets/shots/practice/fitness-miniprogram/05-01-开发者工具二维码预览.png';
+import shot0504 from '../../../assets/shots/practice/fitness-miniprogram/05-04-真机空项目名提示.jpg';
+import shot0505 from '../../../assets/shots/practice/fitness-miniprogram/05-05-真机添加俯卧撑后进度.jpg';
+import shot0506 from '../../../assets/shots/practice/fitness-miniprogram/05-06-真机俯卧撑打卡后全部完成.jpg';
+import shot0507 from '../../../assets/shots/practice/fitness-miniprogram/05-07-真机撤销俯卧撑后进度.jpg';
+import shot0508 from '../../../assets/shots/practice/fitness-miniprogram/05-08-真机撤销后历史仅保留深蹲.jpg';
+import shot0602 from '../../../assets/shots/practice/fitness-miniprogram/06-02-填写上传版本号与备注.png';
+import shot0603 from '../../../assets/shots/practice/fitness-miniprogram/06-03-小程序代码上传成功.png';
+import shot0605 from '../../../assets/shots/practice/fitness-miniprogram/06-05-选为体验版本入口.png';
+import shot0606 from '../../../assets/shots/practice/fitness-miniprogram/06-06-体验版设置页面路径.png';
+import shot0607 from '../../../assets/shots/practice/fitness-miniprogram/06-07-生成体验版二维码.png';
+import shot0608 from '../../../assets/shots/practice/fitness-miniprogram/06-08-成员管理入口.png';
+import shot0609 from '../../../assets/shots/practice/fitness-miniprogram/06-09-体验成员添加前.png';
+import shot0610 from '../../../assets/shots/practice/fitness-miniprogram/06-10-体验成员添加成功.png';
+import shot0611 from '../../../assets/shots/practice/fitness-miniprogram/06-11-账号B首次打开今日打卡.jpg';
+import shot0612 from '../../../assets/shots/practice/fitness-miniprogram/06-12-账号B首次打开历史记录.jpg';
+import shot0614 from '../../../assets/shots/practice/fitness-miniprogram/06-14-账号B打卡后历史记录.jpg';
+import shot0616 from '../../../assets/shots/practice/fitness-miniprogram/06-16-切回账号A查看历史记录.jpg';
+import shot0617 from '../../../assets/shots/practice/fitness-miniprogram/06-17-向WorkBuddy反馈改名和删除需求.png';
+import shot0619 from '../../../assets/shots/practice/fitness-miniprogram/06-19-WorkBuddy给出改名删除复测步骤.png';
+import shot0620 from '../../../assets/shots/practice/fitness-miniprogram/06-20-改名后保留今日打卡.png';
+import shot0621 from '../../../assets/shots/practice/fitness-miniprogram/06-21-删除训练项目确认弹窗.png';
+import shot0622 from '../../../assets/shots/practice/fitness-miniprogram/06-22-取消删除后项目仍在.png';
+import shot0623 from '../../../assets/shots/practice/fitness-miniprogram/06-23-删除后今日进度更新.png';
+import shot0624 from '../../../assets/shots/practice/fitness-miniprogram/06-24-删除后保留原日期打卡记录.png';
+import shot0629 from '../../../assets/shots/practice/fitness-miniprogram/06-29-0.1.1已设为体验版.png';
+import shot0630 from '../../../assets/shots/practice/fitness-miniprogram/06-30-账号B打开0.1.1体验版.jpg';
 
 ## 做完你会得到什么
 
-- 一个跑在自己手机微信里的健身打卡小程序：添加训练项目、每天打卡、查看打卡记录，关掉重进数据还在。
-- 朋友扫码就能用的体验版。
-- 一套 AI 编程的通用流程：需求 → 样品 → 实现 → 存数据 → 测试 → 发出去。WorkBuddy 只是工具，换别的 AI 编程工具也是这几步。
+你会做出一个可以在手机微信里试用的健身打卡小程序。打开「今日打卡」，可以添加训练项目、打卡或撤销今天的打卡。点底部「历史记录」，可以按日期回看。接上云开发后，用同一个微信账号重新打开，项目和记录还在。
+
+第一个体验版跑通后，你还会练习把试用中发现的问题讲给 WorkBuddy，让它给项目加上「改名」和「删除」，然后把新版发给朋友试用。
 
 ## 开工前准备
 
-- **WorkBuddy**：新建一个分组，专门放这个项目（链接 [分组](/features/setup/groups/)）。
-- **微信开发者工具**：从微信官方下载稳定版，用你自己的微信扫码登录。
-- **测试号 AppID**：先不注册正式小程序，用测试号把画面跑起来；正式账号到第 6 步再弄。
-- **手机上的「小程序助手」**：后面发体验版、加体验成员用。
-- 截图：开发者工具登录后的首页、测试号页面（AppID 打码）。
+你需要一台装有 WorkBuddy 和微信开发者工具的电脑，以及一部能用微信扫码的手机。微信开发者工具是用来打开小程序工程、在电脑上模拟手机操作的应用。还没装的话，先从下面的入口下载适合你电脑的版本并安装。前 3 步可以先用测试号练习，第 4 步再准备自己的小程序账号和云环境。 [WorkBuddy 安装教程](/features/basics/install/) · [微信开发者工具下载](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)
+
+用手机看教程时，关键截图会放大操作区域。点图下的「查看大图」可看完整截图，按浏览器的返回键就能继续看原来的步骤。
+
+### 建一个专门放项目的分组
+
+1. 打开文件资源管理器，在自己找得到的位置新建一个空文件夹，比如 `实战3-健身打卡小程序`。
+
+   <Shot src={shot0000} alt={"文件资源管理器中选中新建的实战3健身打卡小程序文件夹"} caption={"先在电脑上建一个空的练习文件夹。"} original zoom />
+
+2. 打开 WorkBuddy，点左侧「新建任务」。在输入框外的左下角点「选择分组」，再点「选择本地文件夹」。选中刚建好的练习文件夹，确认输入框下方显示练习分组名。 [分组与文件夹规划](/features/setup/groups/)
+
+   <Shot src={shot0002} alt={"WorkBuddy 输入框下方的分组菜单中选中了健身打卡实战分组"} caption={"发任务前，看一眼输入框下方的分组名。"} original mobileFocus={[335, 185, 292, 258]} zoom />
+
+3. 发出第一条消息后，左侧「分组」里会出现对应的任务。后面继续时点开那条任务，在原对话里接着发。
+
+### 打开微信开发者工具
+
+安装后打开微信开发者工具，用手机微信扫码登录。在项目列表里选择「小程序」。看到「导入」入口就可以先放着，第 3 步生成工程文件后再回来操作。
+
+<Shot src={shot0301} alt={"微信开发者工具登录后的项目列表，右上方有导入和管理入口"} caption={"后面生成工程后，从右上方的「导入」进入。"} original zoom />
 
 ## 第 1 步　把需求聊清楚
 
-- 先用一句话说清：打开是什么样，用完是什么样。
-- 不要直接说「帮我做一个健身打卡小程序」。开 Plan 模式（链接 [模式](/features/send-task/mode/)），让它先反问你，把没想清的问题一次列出来；拿不准的让它先给默认方案，你只回「行」或者「改哪里」。
-- **第一版只做 3 件事**：添加训练项目、每日打卡、查看记录。明确写出「不做什么」，功能越多报错越多。
-- 最后让它整理成一份需求文档：几个页面、每页放什么、怎么跳转、数据存哪。
-- 截图：它反问你的那一轮、最终的需求文档。
+### 让 WorkBuddy 先问你问题
+
+在 WorkBuddy 输入框**里面**的左下角点「＋」，把鼠标移到「模式」。 [默认、Plan 和 Ask 模式](/features/send-task/mode/)
+
+<Shot src={shot0003a} alt={"WorkBuddy 输入框菜单展开，模式下能看到还未开启的计划开关"} caption={"菜单展开后，左下角的「＋」会变成「×」。在菜单里找「模式」。"} original mobileFocus={[331, 135, 435, 265]} zoom />
+
+打开「计划」开关。等开关变绿、输入框左下角出现「计划」，就可以发第一段。
+
+<Shot src={shot0003} alt={"计划模式开关变绿，输入框下方显示计划"} caption={"开关变绿、输入框左下角出现「计划」后，再发第一段。"} original mobileFocus={[339, 148, 415, 258]} zoom />
+
+用手机看教程时，点提示词上方的「复制提示词」。用电脑时，把鼠标移到提示词框上，点右上角的复制按钮。看到「复制成功！」后，把整段粘贴到 WorkBuddy。每次发一段，等 WorkBuddy 回复后再继续。
+
+**实测提示词 · 需求访谈**
+
+<PromptBlock>
+
+```text wrap
+我想做一个给自己用的微信健身打卡小程序。我是第一次做小程序，请用新手能听懂的话和我确认需求。
+
+第一版希望能完成这条流程：我添加一个训练项目，比如「深蹲」，当天练完点一下打卡，之后能查看历史记录。关掉小程序再打开，之前的记录还在。
+
+这一轮请先在对话里问我 4 到 6 个需要我决定的问题。请帮我想清楚：需要几个页面、每个页面放什么、同一项目当天点两次打卡怎么办、历史记录怎么显示、是否需要删除或撤销，以及记录保存在哪里。
+
+每个问题请给我简单的选项，并说明你推荐哪个、为什么。如果涉及专业术语，请用「我做了什么、会看到什么结果」来解释。先等我回答，再帮我整理第一版需求。
+```
+
+</PromptBlock>
+
+切回 WorkBuddy，粘贴刚复制的整段提示词。确认左下角显示「计划」，再点右下角的发送箭头。
+
+<Shot src={shot0100} alt={"需求访谈提示词已粘贴，输入框下方可见计划模式，右下角是发送箭头"} caption={"提示词已粘贴，左下角是「计划」，右下角是发送箭头。"} original zoom />
+
+等 WorkBuddy 给出问题和选项。实测时，它先问做一页还是两页，再问同一个项目能不能连续打卡。问题顺序或选项字母变了也可以继续，下一段用完整句子写明了这次要做的功能。
+
+<Shot src={shot0101} alt={"WorkBuddy 根据提示词问要做一页还是两页，以及同一项目能否重复打卡"} caption={"它先给选项和理由。看完问题再回复。"} zoom />
+
+### 回答问题，让它整理成清单
+
+保持「计划」开启，在当前对话发下面的回复。这次练习先确定第一版的功能，项目改名和删除留到第 6 步试用之后。教学整理版承接本页上一步，能整段复制。标为「反馈」的一段需要先替换方括号里的文字。
+
+**教学整理版 · 确认第一版需求**
+
+<PromptBlock>
+
+```text wrap
+我的选择如下，请整理一份第一版需求清单和验收步骤。
+
+1. 做两个页面。打开先到「今日打卡」，在这里添加训练项目和打卡。点底部的「历史记录」查看以前的打卡。
+2. 同一个项目一天只记一次。打过卡就显示「今日已打卡」。
+3. 历史按日期分组，最近的在上面。当天打卡的项目列在同一日期下。
+4. 允许撤销今天的打卡和重新打卡。过去日期的记录只查看。第一版只做添加、打卡、撤销和查看历史。
+5. 最终小程序把记录存到云端，每个微信账号只看到自己的数据。HTML 样品先演示操作。
+
+请用「深蹲」为例，列出空名称、添加、打卡、当天重复打卡、撤销后重打和接云后退出重进这几项该怎么验收。先给清单，等我确认后再生成文件。
+```
+
+</PromptBlock>
+
+**看到什么算成功**
+
+先看需求清单。两个页面各做什么、每天只记一次、只能撤销今天的打卡，以及什么时候接入云端，都应写清楚。
+
+<Shot src={shot0105} alt={"需求清单中写明今日打卡、历史记录和正式小程序的云端存储"} caption={"清单说清了两个页面的用法，以及记录以后存在哪里。"} zoom />
+
+再看验收清单。确认它列出了能亲手操作的测试，例如空名称、重复打卡和撤销后重打。核对完再做样品。
+
+<Shot src={shot0106} alt={"WorkBuddy 用深蹲列出空名称、重复打卡、撤销和重开的验收步骤"} caption={"后面每做完一版，都能拿这份清单对照。"} zoom />
 
 ## 第 2 步　先做一个浏览器能打开的 HTML 样品
 
-- 先定视觉规范：主色、辅色、字号、按钮样式。
-- 让它按需求文档做一个 HTML 样品，在浏览器里点一点，确认方向再写小程序代码。方向错了越早发现，改起来越便宜。
-- 以后凡是改「长什么样」，都先改样品，确认了再动代码。
-- 在这里嵌入实测做出来的样品（Embed 组件）。
+HTML 样品是一个双击就能在浏览器打开的网页。先用它确认按钮放在哪、点了有什么反应。这个样品用临时数据，刷新或重新打开样品后，刚试的记录会清空。
+
+### 让它按需求做样品
+
+需求清单核对完后，在同一条 WorkBuddy 对话点「＋ → 模式」，关掉「计划」。确认「计划」和「仅问答」都处于关闭状态，就回到了默认模式。核对分组名，发送下面这段。
+
+**教学整理版 · 生成 HTML 样品**
+
+<PromptBlock>
+
+```text wrap
+请按刚确认的第一版需求，在当前练习文件夹里做一个可以双击打开的 HTML 样品，文件名是 index.html。请把样式和交互都放在这一个文件里。
+
+做「今日打卡」和「历史记录」两个页面，按手机竖屏安排。用青绿色和浅色背景，首页放添加输入框、今日进度圆环和训练项目列表，两个页面用底部按钮切换。
+
+请用临时数据实现添加、打卡、撤销和查看历史。空名称要提示，同一项目同一天只记一次，进度和历史要跟着操作更新。完成后告诉我文件保存在哪里，以及怎么打开并验收。
+```
+
+</PromptBlock>
+
+等 WorkBuddy 回复完成，找到名为 `index.html` 的文件卡片或链接。
+
+<Shot src={shot0206} alt={"WorkBuddy 回复已生成 index.html，并显示可打开的文件产物"} caption={"在回复里找到 index.html 和打开方式。"} zoom />
+
+点文件链接打开样品。如果回复只给了保存位置，就在文件资源管理器里打开练习文件夹，双击 `index.html`。Windows 隐藏扩展名时，文件可能显示为「index」。打开后应看到「今日打卡」和空项目列表。
+
+<Shot src={shot0213} alt={"改版后 HTML 样品显示今日打卡、空列表和百分之零的进度圆环"} caption={"样品刚打开时，今日列表为空。"} original zoom />
+
+### 用「深蹲」实际点一遍
+
+在自己刚打开的样品上练习。也可以先试下面的实测样品，点右上角「在新窗口打开」，方便一边看教程一边操作。
+
+<Embed src="/demos/fitness-prototype.html" title="健身打卡 HTML 样品 · 可以直接点" height={700} />
+
+1. 留空直接点「添加」，输入框下应出现「请输入训练项目名称」。再输入「深蹲」，点「添加」，确认列表出现该项目，进度显示 **0 / 1**。
+2. 点「深蹲」旁的「打卡」，进度变为 **1 / 1**。
+
+   <Shot src={shot0214} alt={"HTML 样品里深蹲已打卡，今日进度为百分之百"} caption={"只有「深蹲」一个项目时，完成一次打卡进度显示 1 / 1。"} original zoom />
+
+3. 点底部「历史记录」，当天只有一条「深蹲」。回到「今日打卡」点「撤销」，「深蹲」还在项目列表里，进度回到 **0 / 1**，当天这条历史记录移除。
+
+在自己的 `index.html` 里核对这些结果后，再进入第 3 步。觉得按钮位置或大小不顺手，可以让 WorkBuddy 改具体一处，例如「把添加按钮收窄，给输入框多留一点宽度」，打开改好的样品重试。
 
 ## 第 3 步　一页一页实现
 
-- 装技能、选专家：用哪个技能（云开发相关）、哪个专家（小程序开发相关），以 5.11.3 里的名字为准（链接 [技能](/features/extend/skills/)、[专家](/features/extend/experts/)）。
-- 告诉它「我是小白，按步骤带我操作，需要什么信息我发给你」。
-- **先做核心功能页，最后做首页**；先用假数据，画面对了再接真数据。
-- 把项目导入微信开发者工具：选「导入」不是「新建」；目录让 WorkBuddy 告诉你。
-- 报错自救：谁写的谁修。把开发者工具里的红字整段复制给它，不用看懂。AI 说的按钮你找不到，截图发给它。
-- 改页面三条规矩：大改先改样品；说数值不说感觉（「标题 18 号」而不是「大一点」）；连改三次不满意就停，先让它诊断问题。
-- 截图：导入项目、模拟器里跑起来的每一页、一次报错和修好后的样子。
+这一步把浏览器样品做成微信开发者工具能导入的原生小程序。仍用临时数据，先确认两个页面和打卡规则。
 
-## 第 4 步　让数据真正存下来
+### 先看实现计划，再生成工程文件
 
-- 为什么要这一步：前面是假数据，关掉小程序就没了。
-- 开通云开发环境，把环境 ID 发给它；建数据集合，权限选「仅创建者可读写」（每个人只看得到自己的打卡）。
-- 云函数要部署到云端，部署方式让它告诉你；找不到云函数文件夹，多半是导入的目录层级不对。
-- 验收：打一次卡，去云开发控制台的数据库里亲眼看到这条记录。
-- 截图：云开发控制台、数据库里的打卡记录（ID 打码）。
+回到 WorkBuddy 的同一对话，点「＋ → 模式」重新打开「计划」，再发下面这段。WorkBuddy 会从当前练习文件夹读取第 2 步生成的 `index.html`，用它作界面参考。
 
-## 第 5 步　测试
+**教学整理版 · 请它先列小程序实现计划**
 
-- 讲清三种测法的区别：预览（扫码看效果最快）、真机测试（手机上跑完整流程）、远程调试（手机上跑、电脑看日志）。电脑上没问题不代表手机上没问题。
-- 每次改完都重跑 5 项：添加、打卡、退出重进数据还在、删除后不再出现、什么都不填直接提交有提示。
-- 每页查 3 样：按钮有反应、文字没被截断、图片出来了。
-- 截图：手机上跑起来的样子。
+<PromptBlock>
 
-## 第 6 步　发体验版给朋友用
+```text wrap
+请基于当前练习文件夹里的 index.html 和已确认的需求，先列一个原生微信小程序实现计划。工程目录叫 fitness-miniprogram。
 
-- 注册正式个人小程序：账号类型认准「小程序」，选错只能注销重来；拿到正式 AppID。
-- 让它把项目里的测试号换成正式 AppID；正式账号下要重新开通云开发、重新建集合、重新部署云函数。
-- 在开发者工具里上传，再设为体验版，加朋友为体验成员，把体验版二维码发给他。
-- 体验版不等于发布：别人搜不到，只有你加的人能用。
-- 截图：上传弹窗、设为体验版、加体验成员（微信号打码）。
+请写清楚「今日打卡」「历史记录」两个页面要做什么、临时数据怎么在两页之间同步、要生成哪些文件，以及我在微信开发者工具里应该选择哪一级目录。请把空名称、当天只记一次、撤销后可重打、进度和历史同步列为验收项。等我确认后再生成文件。
+```
 
-## 选做：正式发布
+</PromptBlock>
 
-> 只讲清要做哪几件事、哪里容易卡，细节链接微信官方文档。
+确认计划里有两个页面、临时数据和要导入的目录。然后关闭「计划」开关，发送生成工程的提示词。
 
-- 提审前要自己完成的 4 件事：小程序信息、服务类目、备案、用户隐私保护指引。
-- 个人主体的限制：哪些类目能选，健身打卡选哪个；名称、文案里不要出现排名、积分、游戏这类词。
-- 备案流程里最容易翻车的一步（短信核验有时限）。
-- 提审前让 WorkBuddy 自查一遍，输出一张表：检查项、现状、下一步；查不到写「查不到」，不许猜。
+**实测提示词 · 确认生成项目**
 
-## 常见翻车
+<PromptBlock>
 
-> 实测时把你真遇到的翻车记下来，写成「现象 → 原因 → 怎么办」。
+```text wrap
+计划确认，请开始生成工程文件。按刚才的计划，在当前练习分组的 fitness-miniprogram 子文件夹中生成原生微信小程序。保留 index.html 作为界面参考。
 
-| 现象 | 原因 | 怎么办 |
-|---|---|---|
-| 待补 | | |
+这一轮用临时数据，完成「今日打卡」和「历史记录」两页。请重点检查空名称提示、同一天只记一次、撤销后可重打，以及进度圆环和历史记录同步更新。
 
-## 待实测核对（写完删掉）
+完成后告诉我应该导入哪个完整路径，以及这个目录里有哪些项目文件。AppID 等我打开导入界面后再填写。
+```
 
-- **测试号能不能用云开发**：两份参考资料说法相反，以实测为准。如果不能，第 4 步要挪到第 6 步之后，或者一开始就用正式 AppID，结构要跟着改。
-- 5.11.3 里做小程序用哪个专家、哪个技能，叫什么；WorkBuddy 有没有专门的「新建小程序项目」入口。
-- 云开发现在还有没有免费额度，开通时会不会先弹付费页。
-- 体验版需不需要先完成备案；体验版有效期；个人小程序最多加几个体验成员。
-- 「小程序助手」现在还能不能设体验版、加体验成员。
-- 个人主体认证费、备案和审核时长（写进 facts.yaml）。
-- 健身打卡在个人主体下能选哪个类目。
+</PromptBlock>
+
+等 WorkBuddy 生成工程，先在回复里找到「导入路径」，确认它指向 `fitness-miniprogram` 文件夹。
+
+<Shot src={shot0305} alt={"WorkBuddy 生成了两页小程序，并给出以 fitness-miniprogram 结尾的导入路径"} caption={"左边是「导入路径」，右边是 WorkBuddy 的界面预览。"} zoom />
+
+### 在微信开发者工具里导入并编译
+
+1. 在文件资源管理器里打开 WorkBuddy 给出的 `fitness-miniprogram` 文件夹。确认这一层能直接看到 `app.json` 和 `project.config.json`。
+
+   <Shot src={shot0308} alt={"文件资源管理器显示 fitness-miniprogram 目录，里面有 app.json 和 project.config.json"} caption={"导入时选能直接看到这两个文件的那一层。"} original zoom />
+
+2. 回到微信开发者工具的项目列表，点右上方「导入」。在「目录」一行点文件夹图标，选刚核对过的目录。「AppID」是微信识别小程序的编号。这次点它右侧蓝色的「测试号」，「后端服务」选「不使用云服务」，「开发模式」保持「小程序」。最后点右下角绿色的「创建」。
+
+   <Shot src={shot0309} alt={"导入项目表单，目录和 AppID 的值已遮挡，后端服务选中不使用云服务"} caption={"蓝色的「测试号」在 AppID 栏右侧，绿色的「创建」在表单右下角。"} original mobileFocus={[88, 140, 488, 158]} mobileDetail={{area: [513, 646, 190, 50], alt: "导入项目表单底部，绿色的「创建」按钮"}} zoom />
+
+3. 项目打开后，等右侧手机模拟器加载。如果页面还没出现，确认模拟器上方显示「普通编译」，再点旁边的圆形箭头。看到「今日打卡」就可以试操作。
+
+   <Shot src={shot0310} alt={"微信开发者工具普通编译后的模拟器显示今日打卡首页和底部两个入口"} caption={"普通编译后，右侧出现「今日打卡」。"} original mobileFocus={[843, 0, 405, 878]} zoom />
+
+**在模拟器里验收**
+
+1. 输入「深蹲」并添加，再点它旁边的「打卡」。进度应为 **1 / 1**，这一项显示「今日已打卡」，旁边出现「撤销」。
+
+   <Shot src={shot0312} alt={"模拟器里深蹲显示已打卡，进度为 1 / 1"} caption={"右侧模拟器显示「今日已打卡」，进度为 1 / 1。"} original mobileFocus={[854, 76, 386, 811]} zoom />
+
+2. 点右下角「历史记录」，核对当天只有一条「深蹲」。
+
+   <Shot src={shot0313} alt={"模拟器切到历史记录页，当天只有一条深蹲"} caption={"右侧历史页在当天日期下显示一条「深蹲」。"} original mobileFocus={[854, 76, 386, 811]} zoom />
+
+3. 回到「今日打卡」，先撤销再重打，历史页仍只有一条。这些是临时记录。第 4 步接云后，记得重新添加并打卡。
+
+## 第 4 步　接上云开发，让记录存下来
+
+前面在模拟器里已经走通了操作。这一步给项目接上自己的小程序 AppID 和云环境，再把训练项目和打卡写进云数据库。
+
+### 从测试号切换到自己的小程序
+
+还没有小程序账号时，打开微信公众平台，点右上方「立即注册」，选择「小程序」。按页面引导完成邮箱确认和管理员绑定。已有小程序账号时，用该小程序的管理员微信扫码登录。后面的开发者工具也用同一个微信登录，便于在手机和电脑上核对自己的记录。 [微信公众平台](https://mp.weixin.qq.com/) · [小程序账号注册步骤](https://cloud.tencent.com/document/product/1598/80508)
+
+1. 用管理员微信扫登录码。如果手机出现「选择账号登录」，在「小程序」分组里选你注册的账号。
+
+   <div style={{maxWidth: '280px', marginInline: 'auto'}}>
+     <Shot src={shot0404} alt={"微信公众平台账号切换菜单指向小程序账号"} caption={"手机出现账号选择时，在「小程序」分组里选你注册的账号。"} original zoom />
+   </div>
+
+2. 电脑进入「小程序开发与发布流程」或左上角显示「小程序」，就进入了对应的后台。侧栏收起时，点左上角的三横线展开。
+
+   <Shot src={shot0405} alt={"微信公众平台进入小程序开发与发布流程，左上角有可展开侧栏的三横线"} caption={"看到「小程序开发与发布流程」后，点左上角的三横线展开侧栏。"} original zoom />
+
+3. 在小程序后台点左侧「管理 → 开发管理」，切到上面的「开发设置」。在「开发者ID」区域找到「AppID（小程序ID）」，复制这一行的值。
+
+   <div style={{maxWidth: '300px', marginInline: 'auto'}}>
+     <Shot src={shot0406} alt={"开发设置页显示 AppID（小程序ID）一栏，实际值已遮挡"} caption={"复制自己的 AppID。页面上的 AppSecret 这次用不到。"} original zoom />
+   </div>
+
+4. 回到微信开发者工具，点右上角「详情 → 基本信息」。把 AppID 改成刚复制的值，保存后核对它和后台一致。如果详情里没有修改入口，先关闭当前项目窗口。在项目列表点「导入」，选第 3 步的同一个 `fitness-miniprogram` 文件夹，填自己的 AppID，选「微信云开发」，再点「创建」。 [腾讯云开发工具配置说明](https://docs.cloudbase.net/practices/ai-cli-mini-program)
+
+5. 在工具顶部点「云开发」。如果按钮是灰色的，先到「详情」核对 AppID，再确认开发者工具登录的是这个小程序的管理员微信。
+
+   <Shot src={shot0402} alt={"微信开发者工具顶部的云开发按钮是灰色的，鼠标悬停后出现提示"} caption={"如果「云开发」是灰色的，先核对当前项目使用的 AppID。"} original mobileFocus={[685, 0, 380, 83]} zoom />
+
+   第一次开通时，按控制台引导创建环境。已有环境时，选择对应的小程序环境。能看到环境名和左侧的「数据库」，就可以继续。 [云开发环境创建说明](https://docs.cloudbase.net/quick-start/create-env)
+
+### 找到环境 ID，建好两个集合
+
+1. 在云开发控制台左上角点环境名旁的下拉箭头。实测环境名是 `cloud1`，你的名称可以不同。复制弹层里「环境 ID」这一行的完整值。
+
+   <Shot src={shot0408} alt={"云开发控制台的环境下拉菜单显示环境名称和已遮挡的环境 ID"} caption={"点击环境名旁的箭头，查看并复制完整环境 ID。"} original zoom />
+
+2. 点左侧「数据库」，再点顶部「集合管理」。点「集合名称」旁的「＋」，填 `fitness_projects`。这个集合存训练项目，选权限「仅创建者可读写」，点绿色的「创建」。
+
+   <Shot src={shot0410} alt={"fitness_projects 集合的权限选项选择仅创建者可读写"} caption={"先设置训练项目集合，再切换到打卡记录集合。"} original mobileFocus={[175, 115, 181, 55]} mobileDetail={{area: [363, 95, 473, 227], alt: "创建训练项目的弹窗，权限类型和绿色「创建」按钮"}} zoom />
+
+3. 再点一次「＋」创建 `fitness_checkins`，用于存打卡记录。选「所有用户不可读写」。已创建时，可在左侧点集合名，再点右侧「数据权限」修改。如果出现「保存」按钮，点它保存。之后由 `fitnessCheckins` 云函数读写打卡记录。云函数是一段在云端运行的代码。 [云数据库权限规则](https://docs.cloudbase.net/rule/rule-example)
+
+   <Shot src={shot0426} alt={"fitness_checkins 集合的最终权限为所有用户不可读写"} caption={"点「数据权限」，确认打卡集合选的是「所有用户不可读写」。"} original mobileFocus={[650, 125, 256, 65]} mobileDetail={{area: [377, 314, 244, 223], alt: "数据权限列表，已选中「所有用户不可读写」"}} zoom />
+
+4. 确认两个集合都出现在左侧列表。分别点进去核对权限，再继续。
+
+   <Shot src={shot0412} alt={"集合列表中可见 fitness_projects 和 fitness_checkins"} caption={"看到两个集合名都在左侧列表里，就可以继续写云代码。"} original zoom />
+
+### 先问它会怎么接云，再让它改代码
+
+两个集合都建好并保存权限后，回到同一条 WorkBuddy 对话，点「＋ → 模式」打开「计划」，发送这段。自己的 AppID 和环境 ID 留在本地配置里填，下面的提示词可以原样复制。
+
+**教学整理版 · 规划接入云开发**
+
+<PromptBlock>
+
+```text wrap
+我的健身打卡小程序已在微信开发者工具里跑通临时数据版。我已经准备了正式的小程序 AppID、云环境和两个集合。请先列一个接云开发的计划，让我确认后再改代码。
+
+用 fitness_projects 保存训练项目，用 fitness_checkins 保存打卡记录。项目集合设为「仅创建者可读写」，打卡记录集合设为「所有用户不可读写」，通过 fitnessCheckins 云函数读写。请计划把云环境 ID 集中写在 utils/cloud-config.js，变量名用 CLOUD_ENV_ID，变量的值先用字符串 YOUR_CLOUD_ENV_ID 占位，由我在本地填写。
+
+请说明哪个文件要填环境 ID，按日期怎么查历史，云函数怎么识别当前微信账号、防止一个账号操作别人的项目，同一项目同一天又怎样避免重复打卡。请把我需要在开发者工具手动做的事和模拟器的验收步骤也写出来。
+```
+
+</PromptBlock>
+
+等方案写清楚两张表的用途、怎样按账号过滤，以及同一项目当天如何避免重复打卡。还要确认历史记录通过云函数读取。核对后，关掉「计划」开关，发送下面这段。
+
+**教学整理版 · 把临时版接到云数据库**
+
+<PromptBlock>
+
+```text wrap
+计划确认。请直接修改当前分组里的 fitness-miniprogram 小程序，把它接到云开发。请在 utils/cloud-config.js 里导出 CLOUD_ENV_ID，把它的值先设为字符串 YOUR_CLOUD_ENV_ID，我会在本地替换引号里的内容。请配置 app.js 用该值初始化云开发，并在 project.config.json 把云函数根目录设为 cloudfunctions/。
+
+小程序直接把训练项目写到 fitness_projects，项目权限用「仅创建者可读写」。打卡记录存到 fitness_checkins，集合权限用「所有用户不可读写」。请在 cloudfunctions/fitnessCheckins 提供云函数和依赖配置，今日打卡状态、打卡、撤销和历史记录统一走该函数。根据微信提供的调用身份按账号查询并校验项目和记录归属。同一账号的同一项目一天只记一次，允许当天撤销后重打。
+
+保留今日进度圆环、两个页面和原来的操作方式。运行时从云端读取，连接失败时在页面提示。完成后请告诉我修改了哪些文件，环境 ID 填在哪，怎样部署 fitnessCheckins，以及怎么在模拟器确认记录写入云端。云开发控制台、编译和部署都由我手动操作。
+```
+
+</PromptBlock>
+
+### 填环境 ID，部署并重新编译
+
+1. 等 WorkBuddy 回复完成，核对它列出的文件包含 `utils/cloud-config.js` 和 `cloudfunctions/fitnessCheckins`。如果在回复里点开 `cloud-config.js`，会看到下面这样的文件预览。先认一下变量名 `CLOUD_ENV_ID`。
+
+   <Shot src={shot0427} alt={"WorkBuddy 的文件预览显示 cloud-config.js 和 CLOUD_ENV_ID，环境 ID 已遮挡"} caption={"这是 WorkBuddy 的文件预览。变量名是等号左边的 CLOUD_ENV_ID。"} original zoom />
+
+2. 切回微信开发者工具。在左侧展开 `utils`，打开 `cloud-config.js`。找到 `const CLOUD_ENV_ID = 'YOUR_CLOUD_ENV_ID'`，把引号里的占位值换成完整的环境 ID，保留变量名和引号。按 **Ctrl + S** 保存。
+
+3. 核对云开发控制台顶部的「环境 ID」和文件里填的值一致。回到开发者工具左侧，展开 `cloudfunctions`，找到 `fitnessCheckins` 文件夹。
+
+   <div style={{maxWidth: '310px', marginInline: 'auto'}}>
+     <Shot src={shot0424} alt={"微信开发者工具文件树展开了 fitnessCheckins 云函数目录"} caption={"改好的工程里可以展开 cloudfunctions，看到 fitnessCheckins。"} original mobileFocus={[0, 0, 213, 432]} zoom />
+   </div>
+
+4. 右击 `fitnessCheckins` 文件夹，选择「创建并部署：云端安装依赖（不上传 node_modules）」。如果你的菜单写着「上传并部署」，同样选「云端安装依赖」那一项。 [云函数部署说明](https://docs.cloudbase.net/recipes/add-cloud-function-wechat-miniprogram)
+
+   <div style={{maxWidth: '370px', marginInline: 'auto'}}>
+     <Shot src={shot0428} alt={"右击 fitnessCheckins 后出现创建并部署及云端安装依赖的菜单"} caption={"右击的是 fitnessCheckins 文件夹这一行。"} original mobileFocus={[12, 139, 449, 237]} zoom />
+   </div>
+
+5. 在云开发控制台点左侧「云函数」，确认同一环境里的 `fitnessCheckins` 显示「已部署」。
+
+   <Shot src={shot0429} alt={"云开发控制台的云函数列表出现 fitnessCheckins"} caption={"云函数列表中，fitnessCheckins 的状态显示「已部署」。"} original mobileFocus={[181, 138, 511, 188]} zoom />
+
+6. 回开发者工具，点「普通编译」旁的圆形箭头。
+
+### 用「深蹲」确认数据真的进了云端
+
+1. 重新编译后，在模拟器「今日打卡」输入「深蹲」，点「添加」，再点旁边的「打卡」。已有「深蹲」时可以直接用这一项。切到「历史记录」，确认当天有一条「深蹲」。
+2. 到云开发控制台点「数据库 → 集合管理」，选 `fitness_checkins`，点「记录列表」，查看刚写入的记录。
+
+   <Shot src={shot0432} alt={"fitness_checkins 集合出现新打卡记录，账号和记录标识已遮挡"} caption={"云数据库能看到刚写入的那一条记录。"} original zoom />
+
+   如果列表还是空的，先核对环境 ID 和云函数的部署状态。仍然没有记录时，把失败发生在「微信开发者工具模拟器」这件事写清楚，用第 5 步的反馈模板发给 WorkBuddy。 [打开反馈模板](#有一步失败就把现场说给-workbuddy)
+
+3. 关闭开发者工具的项目窗口，从项目列表重新打开同一个项目。用同一微信账号查看「今日打卡」。训练项目应该还在，同一天重开时「深蹲」仍显示「今日已打卡」。
+
+   <div style={{maxWidth: '280px', marginInline: 'auto'}}>
+     <Shot src={shot0435} alt={"重新打开小程序后，模拟器今日页仍显示已打卡的深蹲"} caption={"同一天重开，项目和今日打卡状态都能读回来。"} original zoom />
+   </div>
+
+4. 点「历史记录」，确认旧记录仍在。跨到第二天后，今日进度按新的一天计算，之前的记录仍可以在这里看到。
+
+   <div style={{maxWidth: '280px', marginInline: 'auto'}}>
+     <Shot src={shot0436} alt={"重开后的历史页仍保留按日期显示的深蹲记录"} caption={"切到历史页，再确认日期和项目名。"} original zoom />
+   </div>
+
+## 第 5 步　在自己的手机上预览
+
+开发者工具的模拟器跑通以后，用你登录开发者工具的微信账号，在手机上再点一遍。
+
+1. 在电脑上的微信开发者工具顶部点「预览」。等弹窗的「二维码预览」标签下出现二维码。
+
+   <Shot src={shot0501} alt={"微信开发者工具的预览弹窗，二维码已遮挡"} caption={"打开「预览」后，在「二维码预览」标签下可以看到生成的码。"} original mobileFocus={[502, 0, 330, 490]} zoom />
+
+2. 在手机微信里点右上角「＋ → 扫一扫」，扫电脑上刚生成的二维码。教程里的二维码已经遮住，请扫自己的。
+3. 打开「今日打卡」，先找「深蹲」。同一天、同一微信、同一云环境下，应该能看到刚才打过的卡。换了日期时，点「打卡」补上今天这一条。同一天却找不到项目时，先核对手机微信和开发者工具登录的是同一个账号，再查环境 ID。
+
+### 在手机上试添加、打卡和撤销
+
+图里的进度按「深蹲」和「俯卧撑」两项计算。已有「俯卧撑」时直接用这一项，如果今天已打卡，就先点「撤销」。
+
+1. 留空点「添加」。输入框下应出现「请输入训练项目名称」，列表没有新增项目。
+
+   <div style={{maxWidth: '280px', marginInline: 'auto'}}>
+     <Shot src={shot0504} alt={"手机真机预览里留空添加后显示请输入训练项目名称"} caption={"留空点「添加」，核对输入提示。"} original zoom />
+   </div>
+
+2. 确认「深蹲」今天已打卡，再添加「俯卧撑」。只有这两个项目时，进度为 **1 / 2**。
+
+   <div style={{maxWidth: '280px', marginInline: 'auto'}}>
+     <Shot src={shot0505} alt={"手机上刚添加俯卧撑，进度是 1 / 2"} caption={"增加一个未打卡项目后，分母增至 2。"} original zoom />
+   </div>
+
+3. 点「俯卧撑」旁的「打卡」。这项应显示「今日已打卡」，两个项目都完成时进度为 **2 / 2**。
+
+   <div style={{maxWidth: '280px', marginInline: 'auto'}}>
+     <Shot src={shot0506} alt={"深蹲和俯卧撑都已打卡，进度显示 2 / 2"} caption={"完成第二项后，进度是 100%。"} original zoom />
+   </div>
+
+4. 点「俯卧撑」旁的「撤销」。它还在今日列表里，进度回到 **1 / 2**。
+
+   <div style={{maxWidth: '280px', marginInline: 'auto'}}>
+     <Shot src={shot0507} alt={"俯卧撑撤销后重新出现打卡按钮，进度回到 1 / 2"} caption={"撤销只取消打卡，俯卧撑还在今日列表。"} original zoom />
+   </div>
+
+5. 点底部「历史记录」。本次测试打过的两项里，只剩「深蹲」这一条记录。
+
+   <div style={{maxWidth: '280px', marginInline: 'auto'}}>
+     <Shot src={shot0508} alt={"手机历史记录页只显示当天的深蹲"} caption={"切到「历史记录」，确认撤销已同步。"} original zoom />
+   </div>
+
+### 有一步失败，就把现场说给 WorkBuddy
+
+先记下你在哪一页、点了什么、屏幕发生了什么。如果有报错，复制原文或附上遮住账号信息的截图。把下面方括号里的内容换成你的情况。如果是在电脑上验证，就把「手机微信真机预览」换成「微信开发者工具模拟器」，再回同一条 WorkBuddy 对话发送。
+
+**教学整理版 · 真机反馈**
+
+<PromptBlock>
+
+```text wrap
+我在手机微信真机预览里测 fitness-miniprogram。操作页面是[页面名称]，我先[第一步]，再点[按钮名称]。实际看到[界面变化或报错原文]，我希望看到[预期结果]。
+
+请先根据这些现象定位原因。如果是代码问题，请在当前项目里修改，并告诉我动了哪些文件、是否要重新部署 fitnessCheckins、怎样重新编译并在手机上复测。如果需要我提供更多信息，请告诉我到哪里找。云函数部署和手机复测由我手动操作。
+```
+
+</PromptBlock>
+
+## 第 6 步　上传体验版，请另一个账号试用
+
+第 5 步通过后，就可以请另一个微信账号试用。先在开发者工具上传一版，再到微信公众平台把这版选为体验版，并给对方开通体验权限。
+
+### 上传 0.1.0 并设置体验版
+
+1. 回到微信开发者工具，点顶部「上传」。版本号填 `0.1.0`，项目备注可填「健身打卡体验测试，支持添加项目、打卡、撤销和查看历史」。
+
+   <Shot src={shot0602} alt={"开发者工具上传弹窗，版本号填了 0.1.0，备注介绍首版功能"} caption={"上传弹窗里填写「版本号」和「项目备注」。"} original mobileFocus={[330, 0, 602, 190]} mobileDetail={{area: [699, 195, 212, 60], alt: "上传弹窗右下角的「取消」和绿色「上传」按钮"}} zoom />
+
+2. 点弹窗右下角的「上传」。等出现「代码上传成功」，再去微信公众平台。
+
+   <Shot src={shot0603} alt={"开发者工具显示代码上传成功"} caption={"有了这个提示，再去公众平台找对应的开发版本。"} original mobileFocus={[462, 35, 324, 212]} zoom />
+
+3. 在小程序后台点「管理 → 版本管理」。在「开发版本」找到 `0.1.0`，点「提交审核」右侧的小箭头，选择「选为体验版本」。
+
+   <Shot src={shot0605} alt={"0.1.0 开发版本的下拉菜单显示选为体验版本"} caption={"点绿色按钮右边的小箭头，再点「选为体验版本」。"} original mobileFocus={[892, 377, 235, 213]} zoom />
+
+4. 在「体验版设置」弹窗的「页面路径（选填）」填 `pages/index/index`，点底部「提交」。体验成员扫码后会先进入「今日打卡」。
+
+   <Shot src={shot0606} alt={"体验版设置弹窗的页面路径填了 pages/index/index"} caption={"「页面路径」填 pages/index/index，再点弹窗底部的「提交」。"} original mobileFocus={[287, 269, 539, 326]} zoom />
+
+5. 弹窗显示「体验版」、页面路径和二维码后，点「下载二维码」保存在电脑上。
+
+   <Shot src={shot0607} alt={"小程序后台生成带有体验版标识的二维码，二维码已遮挡"} caption={"生成体验码后，点弹窗底部的「下载二维码」。"} original mobileFocus={[460, 219, 260, 384]} zoom />
+
+### 给朋友开通体验权限
+
+1. 关闭体验版二维码弹窗。在微信公众平台左侧点「管理 → 成员管理」。
+
+   <Shot src={shot0608} alt={"小程序后台成员管理页，上方是项目成员区域，个人信息已遮挡"} caption={"进入「成员管理」后继续往下滚动。"} original mobileFocus={[10, 35, 665, 435]} zoom />
+
+2. 向下滚过「项目成员」，找到「体验成员」。点这一块右上角的「添加」，按弹窗引导添加朋友的微信账号。
+
+   <Shot src={shot0609} alt={"成员管理页面滚到下方的体验成员区域，右上角有添加按钮"} caption={"在「体验成员」这一块点「添加」。"} original mobileFocus={[284, 144, 254, 52]} mobileDetail={{area: [878, 141, 239, 72], alt: "体验成员一栏右侧的「编辑」和「添加」按钮"}} zoom />
+
+3. 回到「体验成员」列表，确认朋友那一行的「查看体验版」有绿色勾。然后把刚下载的体验码发给对方，请对方用刚添加的微信账号扫码。
+
+   <Shot src={shot0610} alt={"添加成员后查看体验版列显示绿色勾，成员信息已遮挡"} caption={"确认对方这一行有绿色勾，再把体验码给对方。"} original mobileFocus={[606, 325, 352, 172]} zoom />
+
+### 用两个微信账号验收
+
+把你刚才打卡的微信叫作「账号 A」，把第一次打开小程序的体验成员叫作「账号 B」。这一轮主要看两个账号是否各自读到自己的数据。
+
+1. 用账号 B 扫体验码，进入「今日打卡」。首次打开时，训练项目列表应该是空的。
+
+   <div style={{maxWidth: '280px', marginInline: 'auto'}}>
+     <Shot src={shot0611} alt={"账号 B 第一次打开体验版，今日页显示还没有训练项目"} caption={"账号 B 刚打开时，项目是空的。"} original zoom />
+   </div>
+
+2. 用账号 B 点底部「历史记录」，确认还没有打卡记录。
+
+   <div style={{maxWidth: '280px', marginInline: 'auto'}}>
+     <Shot src={shot0612} alt={"账号 B 第一次打开历史记录，页面显示还没有打卡记录"} caption={"切到历史记录，确认也是空的。"} original zoom />
+   </div>
+
+3. 让账号 B 回到「今日打卡」，添加「平板支撑」并打卡。再点「历史记录」，核对当天出现这条记录。
+
+   <div style={{maxWidth: '280px', marginInline: 'auto'}}>
+     <Shot src={shot0614} alt={"账号 B 打卡后，历史记录出现平板支撑"} caption={"账号 B 可以建立自己的项目和记录。"} original zoom />
+   </div>
+
+4. 在自己的手机上用账号 A 打开「历史记录」。确认 A 看到自己的「深蹲」，B 刚打卡的「平板支撑」只在 B 的账号里显示。
+
+   <div style={{maxWidth: '280px', marginInline: 'auto'}}>
+     <Shot src={shot0616} alt={"同一天账号 A 的历史记录仍是深蹲"} caption={"切回账号 A，核对读到的是自己的记录。"} original zoom />
+   </div>
+
+### 体验后发现问题，让 WorkBuddy 修改
+
+实际用一遍，常会发现需求清单里没想到的细节。比如，在「今日打卡」里把训练项目名称输错后，第一版只有打卡和撤销，找不到地方改名或删除。遇到这种情况，可以回到原来的 WorkBuddy 对话，把**哪一页、做了什么、哪里不顺手、改好后怎样才算通过**说清楚。觉得页面不好看时也一样，可以直接说哪一个按钮、文字或空白需要调整，附一张打码截图，再让它修改。
+
+这次用「改名」和「删除」做示范。回到原项目的 WorkBuddy 对话，点「＋ → 模式」，确认「计划」和「仅问答」都已关闭，然后发送下面这段。
+
+**实测提示词 · 给训练项目加上改名和删除**
+
+<PromptBlock>
+
+```text wrap
+请修改现有的 fitness-miniprogram 小程序。现在添加训练项目后没有改名和删除入口，输错了也改不了。请在「今日打卡」页的每个训练项目上加两个按钮。
+
+1.「改名」：点击后显示原名称，可以修改并保存。空名称或与其他现有项目重名时给出提示。改名后，原来的打卡记录仍关联到同一个项目，并显示修改后的名称。
+2.「删除」：点击后弹窗确认。取消时保留项目，确认后把项目从今日列表移除并重新计算进度。该项目已有的打卡记录继续在「历史记录」里显示。
+3. 保证每个账号只能操作自己的项目，并检查原有的添加、打卡、撤销和历史记录功能。
+
+请直接修改本地代码并做本地检查。微信开发者工具、云函数部署和体验版上传都由我手动操作。完成后告诉我改了哪些文件、是否需要重新部署云函数，以及我该怎么复测。
+```
+
+</PromptBlock>
+
+发送后，等 WorkBuddy 回复它给训练项目加上了「改名」和「删除」。
+
+<Shot src={shot0617} alt={"在同一条 WorkBuddy 对话发送改名与删除需求，下面显示它的回复"} caption={"同一条对话里，上方是发送的需求，下方是 WorkBuddy 的修改结果。"} zoom />
+
+### 把改好的功能再测一遍
+
+等 WorkBuddy 给出改动文件和部署说明，找出需要重新部署的云函数。
+
+<Shot src={shot0619} alt={"WorkBuddy 回复需要重新部署 fitnessCheckins 并列出复测步骤"} caption={"它改了云函数。先按第 4 步的方式重新部署，再重新编译。"} zoom />
+
+在微信开发者工具左侧展开 `cloudfunctions`，右击 `fitnessCheckins`，选择云端安装依赖的部署方式。确认同一环境的云函数列表显示「已部署」，再点「普通编译」旁的圆形箭头。模拟器项目旁边应该出现「改名」和「删除」。
+
+用新建的测试项目练习。下面用「改名验收」作新名称，重复练习时可以换成一个没用过的名字。截图里一共两个项目，一个已打卡，一个未打卡。
+
+1. 添加一个测试项目并打卡，点它旁边的「改名」。输入框会带出当前名称。先清空再点「保存」，应出现提示。再填列表中另一个已有的名字（如「俯卧撑」）并保存，也应出现提示。
+2. 填一个没用过的新名称，例如「改名验收」，点「保存」。今日列表显示新名，状态仍是「今日已打卡」。
+
+   <div style={{maxWidth: '280px', marginInline: 'auto'}}>
+     <Shot src={shot0620} alt={"模拟器的训练列表出现改名、删除，已改成改名验收的项目仍显示已打卡"} caption={"改完名字后，原先打过的卡还在。"} original zoom />
+   </div>
+
+3. 点底部「历史记录」，核对这条打卡显示新名。回到「今日打卡」，点这一项旁边的「删除」。弹窗会提示保留历史打卡记录。
+
+   <div style={{maxWidth: '280px', marginInline: 'auto'}}>
+     <Shot src={shot0621} alt={"删除训练项目的确认框，同时提示保留历史打卡记录"} caption={"先读弹窗提示，再分别试「取消」和「删除」。"} original zoom />
+   </div>
+
+4. 在弹窗里点「取消」。确认项目仍在今日列表，进度保持原来的数值。
+
+   <div style={{maxWidth: '280px', marginInline: 'auto'}}>
+     <Shot src={shot0622} alt={"取消删除后，改名验收仍在列表里，进度为 1 / 2"} caption={"先点「取消」，确认什么都没被删掉。"} original zoom />
+   </div>
+
+5. 再点一次项目旁的「删除」，在弹窗里点红色的「删除」。确认列表移除了该项目，进度按剩余项目重算。只剩一项未打卡时，进度为 **0 / 1**。
+
+   <div style={{maxWidth: '280px', marginInline: 'auto'}}>
+     <Shot src={shot0623} alt={"确认删除后今日列表只剩俯卧撑，进度为 0 / 1"} caption={"再确认删除，今日进度按剩下的项目重算。"} original zoom />
+   </div>
+
+6. 点底部「历史记录」，找到刚删掉的项目原本打过的那条记录，名称仍显示为「改名验收」。
+
+   <div style={{maxWidth: '280px', marginInline: 'auto'}}>
+     <Shot src={shot0624} alt={"删除训练项目后，历史记录仍可看到改名验收"} caption={"去历史页，看看这项原有的打卡是否还在。"} original zoom />
+   </div>
+
+### 让体验成员拿到 0.1.1
+
+1. 模拟器通过后，点开发者工具顶部「预览」，用自己的手机微信扫新生成的码。另建一个测试项目，再试一次「改名」和「删除」，并到「历史记录」核对。
+2. 在工具顶部点「上传」，版本号改成 `0.1.1`。备注填「新增训练项目改名和删除，删除后保留已有打卡记录」，等提示「代码上传成功」。
+3. 到微信公众平台「管理 → 版本管理」，在「开发版本」找到 `0.1.1`，按首版的方式选为体验版，路径填 `pages/index/index` 后提交。确认版本号旁出现「体验版」。
+
+   <Shot src={shot0629} alt={"微信公众平台的开发版本显示 0.1.1，并标有体验版"} caption={"0.1.1 下方有蓝色的「体验版」标记。"} original mobileFocus={[282, 318, 463, 180]} zoom />
+
+4. 把新版体验码发给已添加的体验成员，请对方用原来的微信账号扫码。确认之前添加的「平板支撑」还在，旁边已经出现「改名」和「删除」。截图里进度是 **0 / 1**，因为实测时点过「撤销」。
+
+   <div style={{maxWidth: '300px', marginInline: 'auto'}}>
+     <Shot src={shot0630} alt={"账号 B 手机里的平板支撑项目有打卡、改名和删除按钮"} caption={"完成后的 0.1.1 体验版。账号 B 能看到自己的「平板支撑」，也能看到两个新增按钮。"} original zoom />
+   </div>
+
+**看到什么算成功**
+
+你和体验成员都能在手机上打开新版，看到「改名」和「删除」，并在各自的账号里查到原有的打卡记录。做到这里，这个实战就完成了。如果你以后想让更多人使用，再到微信公众平台的「版本管理」了解提交审核和发布的要求。 [微信公众平台](https://mp.weixin.qq.com/)
