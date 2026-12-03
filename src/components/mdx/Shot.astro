@@ -2,6 +2,15 @@
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
+/**
+ * 图文截图组件
+ * - 默认转 webp 并加圆角边框；original 时直接用原图、不加边框
+ * - zoom：图下出现「查看大图」，链到原图
+ * - mobileFocus：手机宽度（≤40rem）下只显示原图里的一块区域，电脑上照常显示整张
+ * - mobileDetail：手机上在主图下面再补一张局部放大（比如右下角的按钮）
+ */
+
+/** 裁切区域：按原图像素算的 [左, 上, 宽, 高] */
 type Crop = [left: number, top: number, width: number, height: number];
 
 interface Props {
@@ -16,6 +25,11 @@ interface Props {
 
 const { src, alt, caption, original = false, zoom = false, mobileFocus, mobileDetail } = Astro.props;
 
+/**
+ * 把裁切区域换算成 CSS 变量：
+ * 外框按裁切区域的宽高比显示；图片放大到「原图宽 / 裁切宽」倍，再平移到裁切区域的左上角。
+ * translate 的百分比是相对图片自身尺寸算的，所以 x 除以原图宽、y 除以原图高。
+ */
 function getFocusStyles([left, top, width, height]: Crop) {
   return {
     '--shot-focus-ratio': width + ' / ' + height,
@@ -39,6 +53,7 @@ const focusStyles = mobileFocus ? getFocusStyles(mobileFocus) : undefined;
       <Image src={src} alt={alt} format="webp" quality={86} width={1440} class="wbl-shot-img" />
     )}
   </div>
+  {/* 手机上补的局部放大图：电脑上用 display:none 藏起来 */}
   {mobileDetail && (
     <div class="wbl-shot-frame wbl-shot-frame--focus wbl-shot-detail" style={getFocusStyles(mobileDetail.area)}>
       <img
@@ -52,6 +67,7 @@ const focusStyles = mobileFocus ? getFocusStyles(mobileFocus) : undefined;
       />
     </div>
   )}
+  {/* 开了 zoom 时，图注左边是说明、右边是「查看大图」链接 */}
   {zoom ? (
     <figcaption class="wbl-shot-caption wbl-shot-caption--zoom">
       <span>{caption}</span>
